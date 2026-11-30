@@ -2,11 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.8.1 — 2026-11-30
+
+### Changed
+
+- Document Linux installer output as `.tar.gz` when Wrapfully builds on macOS peers (AppImage tooling cannot run there).
+
 ## 5.8.0 — 2026-11-24
 
 ### Added
 
-- **`platforms.<name>.electronPackaging`** — `"installer"` asks Wrapfully for portable `.exe` / `.dmg` / `.AppImage` (Electron only). Default `"dir"` keeps unpacked trees; Steam/Epic stay on `dir`. Documented in the builder output table.
+- **`platforms.<name>.electronPackaging`** — `"installer"` asks Wrapfully for portable `.exe` / `.dmg` / Linux archive (Electron only). Default `"dir"` keeps unpacked trees; Steam/Epic stay on `dir`. Documented in the builder output table.
 
 ## 5.7.0 — 2026-11-24
 
