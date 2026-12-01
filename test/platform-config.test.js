@@ -56,7 +56,8 @@ describe('platform-config', () => {
         assert.ok(PLATFORM_CONTROL_KEYS.has('packager'));
         assert.ok(PLATFORM_CONTROL_KEYS.has('webviewCapture'));
         assert.ok(PLATFORM_CONTROL_KEYS.has('filePicker'));
-        assert.ok(PLATFORM_CONTROL_KEYS.has('electronPackaging'));
+        assert.ok(PLATFORM_CONTROL_KEYS.has('electronPackaging')); // deprecated: remove in Adaptfully v6
+        assert.ok(PLATFORM_CONTROL_KEYS.has('fileAssociations'));
     });
 
     it('supports getConfigValue helpers', () => {

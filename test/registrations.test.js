@@ -163,12 +163,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('steam', pkg), {
             family: 'electron',
             targets: ['win', 'mac', 'linux'],
+            builderTokens: ['win', 'mac', 'linux'],
+            formatsByOs: { win: ['dir'], mac: ['dir'], linux: ['dir'] },
             platformKey: 'steam',
             steamworks: true,
             eos: false,
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip', 'steam'],
         });
@@ -193,12 +196,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('epic', pkg), {
             family: 'electron',
             targets: ['win', 'mac'],
+            builderTokens: ['win', 'mac'],
+            formatsByOs: { win: ['dir'], mac: ['dir'] },
             platformKey: 'epic',
             steamworks: false,
             eos: true,
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip', 'epic'],
         });
@@ -207,19 +213,24 @@ describe('registrations', () => {
         assert.equal(resolveBuildSpec('epic-dev', pkg).electronPackaging, 'dir');
     });
 
-    it('resolves installer electronPackaging for plain desktop platforms', () => {
+    it('shims deprecated electronPackaging installer to packed builder tokens', () => {
         const pkg = {
             config: {
                 platforms: {
                     desktop: {
                         packager: 'electron',
                         builder: ['win', 'mac', 'linux'],
+                        // deprecated: remove in Adaptfully v6
                         electronPackaging: 'installer',
                     },
                 },
             },
         };
-        assert.equal(resolveBuildSpec('desktop', pkg).electronPackaging, 'installer');
+        const spec = resolveBuildSpec('desktop', pkg);
+        assert.equal(spec.electronPackaging, 'installer');
+        assert.deepEqual(spec.builderTokens, ['exe', 'dmg', 'tar.gz']);
+        assert.deepEqual(spec.targets, ['win', 'mac', 'linux']);
+        assert.deepEqual(spec.formatsByOs.win, ['portable']);
     });
 
     it('resolves pwa builder family with web packager', () => {
@@ -240,12 +251,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('web', pkg), {
             family: 'pwa',
             targets: ['pwa'],
+            builderTokens: ['pwa'],
+            formatsByOs: {},
             platformKey: 'web',
             steamworks: false,
             eos: false,
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip', 'web-prod'],
         });
@@ -269,12 +283,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('lgtv', pkg), {
             family: 'webos',
             targets: ['webos'],
+            builderTokens: ['webos'],
+            formatsByOs: {},
             platformKey: 'lgtv',
             steamworks: false,
             eos: false,
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
         });
@@ -309,12 +326,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('android', pkg), {
             family: 'capacitor',
             targets: ['android'],
+            builderTokens: ['android'],
+            formatsByOs: {},
             platformKey: 'android',
             steamworks: false,
             eos: false,
             socialLogin: true,
             webviewCapture: false,
             filePicker: false,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
         });
@@ -335,12 +355,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('ios', pkg), {
             family: 'capacitor',
             targets: ['ios'],
+            builderTokens: ['ios'],
+            formatsByOs: {},
             platformKey: 'ios',
             steamworks: false,
             eos: false,
             socialLogin: false,
             webviewCapture: true,
             filePicker: false,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
         });
@@ -361,12 +384,15 @@ describe('registrations', () => {
         assert.deepEqual(resolveBuildSpec('ios', pkg), {
             family: 'capacitor',
             targets: ['ios'],
+            builderTokens: ['ios'],
+            formatsByOs: {},
             platformKey: 'ios',
             steamworks: false,
             eos: false,
             socialLogin: false,
             webviewCapture: false,
             filePicker: true,
+            fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
         });

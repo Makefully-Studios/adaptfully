@@ -157,6 +157,9 @@ describe('packagers', () => {
         assert.match(withoutSteam, /backgroundColor: "#1a1a2e"/);
         assert.doesNotMatch(withoutSteam, /electronEnableSteamOverlay/);
         assert.doesNotMatch(withoutSteam, /preload\.js/);
+        assert.match(withoutSteam, /requestSingleInstanceLock/);
+        assert.match(withoutSteam, /open-file/);
+        assert.match(withoutSteam, /adaptfully:open-files/);
 
         const withSteam = buildElectronMain(true, '#1a1a2e');
         assert.match(withSteam, /electronEnableSteamOverlay/);

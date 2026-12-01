@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.9.0 — 2026-12-01
+
+### Added
+
+- **Electron packed builder tokens** — `exe`/`portable`, `nsis`, `msi`, `dmg`, `tar.gz`, `AppImage` select installer artifacts; `win`/`mac`/`linux` remain unpacked. Peer fan-out is by OS (multiple Windows formats in one build).
+- **`fileAssociations`** platform control field for electron-builder document types.
+- Electron `main.js` single-instance + `open-file` / argv / `second-instance` delivery (`adaptfully:open-files`); `__ADAPTFULLY_FILES__.onOpen` when `electron-files` is registered.
+
+### Deprecated
+
+- **`electronPackaging`** — still accepted with a console warning; `"installer"` rewrites `win`→`exe`, `mac`→`dmg`, `linux`→`tar.gz`. **Removed in Adaptfully v6** (and Wrapfully v4).
+
 ## 5.8.1 — 2026-11-30
 
 ### Changed
