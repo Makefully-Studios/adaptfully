@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.9.1 — 2026-12-07
+
+### Changed
+
+- Missing `htmlInjections` / `index.html` paths now fail with actionable errors; if a sibling `.htm` exists, the message suggests renaming or setting `config.htmlInjections`. Electron and archive entry checks use the same helper.
+
 ## 5.9.0 — 2026-12-01
 
 ### Added

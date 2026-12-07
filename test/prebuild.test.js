@@ -69,4 +69,24 @@ describe('prebuild', () => {
         assert.match(fs.readFileSync(path.join(dest, 'index.html'), 'utf8'), /adaptfully\.auth\.Dev/);
         assert.doesNotMatch(fs.readFileSync(path.join(dest, 'other.html'), 'utf8'), /adaptfully\.auth\.Dev/);
     });
+
+    it('allows injecting index.htm when listed in htmlInjections', () => {
+        const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'adaptfully-prebuild-'));
+        const deploy = path.join(tmp, 'deploy');
+        const outputRoot = path.join(tmp, 'output');
+        fs.mkdirSync(deploy, { recursive: true });
+        fs.writeFileSync(path.join(deploy, 'index.htm'), '<html><body><!-- adaptfully --><!-- /adaptfully --></body></html>');
+
+        const dest = prebuildPlatform(deploy, 'web', {
+            config: {
+                htmlInjections: ['index.htm'],
+                platforms: {
+                    web: { registrations: { auth: 'dev-auth' } },
+                },
+                outputFolder: outputRoot,
+            },
+        }, { log: () => {} });
+
+        assert.match(fs.readFileSync(path.join(dest, 'index.htm'), 'utf8'), /adaptfully\.auth\.Dev/);
+    });
 });
