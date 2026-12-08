@@ -525,7 +525,7 @@ Add scripts to your project's `package.json`:
 npx wrapfully-deploy [builder] [server] [mode]
 ```
 
-Accepts Wrapfully builder names (`steam`, `win`, `mac`, `android`, `webapp`, etc.) instead of platform keys. Maps to the matching `config.platforms` entry (defaults: `win` → `steam`, `webapp` → `web`) and runs the `deploy` stage.
+Accepts Wrapfully builder names (`steam`, `win`, `mac`, `android`, `web`, `pwa`, etc.) instead of platform keys. Maps to the matching `config.platforms` entry (defaults: `win` → `steam`, `web` → `web`). Deprecated alias `webapp` still maps to platform `web` with a warning.
 
 ### Server address
 
@@ -636,7 +636,7 @@ Standard npm fields (`name`, `version`, `description`) are used directly. Add a 
     "publisherFullName": "Example Games LLC",
     "publisherWebsite": "https://example.com",
     "publisherEmailAddress": "hello@example.com",
-    "scope": "https://example.com/games/",
+    "scope": "https://example.com/",
     "themeColor": "#1a1a2e",
     "twitterId": "@examplegames",
     "deployFolder": "deploy",
@@ -677,7 +677,7 @@ Standard npm fields (`name`, `version`, `description`) are used directly. Add a 
 | `htmlInjections` | Prebuild | Deploy-relative HTML paths to inject (default: `["index.html"]`) |
 | `outputFolder` | Client | Prebuild output root (default: `output`) |
 | `platforms` | Prebuild | Per-platform registration maps (see [Adaptfully runtime](#adaptfully-runtime)) |
-| `platforms.<name>.builder` | Build/deploy | Override Wrapfully builder for a platform (default: `web` → `webapp`, others match platform key) |
+| `platforms.<name>.builder` | Build/deploy | Override Wrapfully builder for a platform (default: match platform key; `web` → `web`. Use `pwa` for installable/offline. Deprecated: `webapp` → warns and maps to `web`) |
 | `platforms.<name>.builders` | wrapfully-deploy | Map additional Wrapfully builder names to a platform |
 | `platforms.<name>.packager` | Prebuild | `web` (default), `electron`, or `capacitor` — selects the packager class that adds platform-specific files during prebuild |
 | `platforms.<name>.steamId` | Electron + steam-auth | Steamworks app ID baked into `preload.js` (client). Upload app IDs belong in the Steam deployment `manifest.json` |
@@ -751,7 +751,9 @@ Each builder name becomes a path segment on the server. Some builds require a sp
 | `tar.gz` | Linux `.tar.gz` archive |
 | `AppImage` | Linux `.AppImage` (Linux builder host only; Darwin peers should use `tar.gz`) |
 | `uwp` | Universal Windows Package |
-| `webapp` | Service-worker web app (optionally SFTP deploy) |
+| `web` | Static web site under `artifacts/web/` (icons/OG; no service worker; SFTP/S3/Showfully deploy) |
+| `pwa` | Installable offline web app under `artifacts/pwa/` (service worker + shell meta) |
+| `webapp` | **Deprecated** alias of `web` (warns; removed in Adaptfully v6) |
 | `steam` | Windows + Mac + Linux unpacked trees, uploads to Steam |
 | `steam-dev` | Debug Windows + Mac + Linux unpacked trees, no Steam upload |
 
@@ -918,23 +920,21 @@ One artifact id covers Windows and Mac. Wrapfully uploads them as `{version}-win
 
 Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms.json` (see Windows below). Release `mac` builds can use `assets/meta/deployments/<deployment>/apple.json` for signing and notarization (see Apple above).
 
-#### Web (`web` / `webapp`)
+#### Web (`web` / `pwa`)
 
-`adaptfully deploy web` prebuilds and POSTs to the Wrapfully **`webapp`** builder (same conduit as Steam). Each web deployment folder under `assets/meta/deployments/<key>/` is zipped as `meta/publish/` for Wrapfully. Set `manifest.json` `"type"` to `sftp`, `s3`, or `showfully` (or rely on the credential filename). The inner settings key stays the builder name (`webapp`).
+`adaptfully deploy web` prebuilds and POSTs to the Wrapfully **`web`** builder (static site: relative `meta/` icons/OG, no service worker). Opt into installability with `"builder": "pwa"`. Requires **Wrapfully ≥ 4.0**. Each web deployment folder under `assets/meta/deployments/<key>/` is zipped for Wrapfully. Set `manifest.json` `"type"` to `sftp`, `s3`, or `showfully` (or rely on the credential filename). The inner settings key is **`web`**. Deprecated `webapp` builder/settings keys still work in 5.x: Adaptfully warns and rewrites them to `web` before calling Wrapfully.
 
 **SFTP** — `sftp.json`:
 
 ```json
 {
-  "webapp": {
+  "web": {
     "host": "(your sftp host)",
     "port": 22,
     "username": "(your username)",
     "password": "(your password)",
     "path": "/home/user/example.com.incoming",
     "uploadMode": "direct",
-    "serviceWorker": false,
-    "metaWeb": false,
     "cleanRemote": false
   }
 }
@@ -946,7 +946,7 @@ Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms
 
 ```json
 {
-  "webapp": {
+  "web": {
     "region": "us-east-1",
     "bucket": "my-games-cdn",
     "prefix": "",
@@ -964,7 +964,7 @@ Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms
 
 ```json
 {
-  "webapp": {
+  "web": {
     "server": "https://make.makefullystudios.com/",
     "folder": "MyGame",
     "path": "",
@@ -975,7 +975,7 @@ Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms
 
 `folder` is a top-level Showfully folder name. `path: ""` writes at that folder’s root; `"web"` (or nested) prefixes zip entries under a subfolder. `accessToken` is required (Wrapfully workers cannot reuse the Yap submit PAT).
 
-See [Wrapfully README](https://github.com/Makefully-Studios/wrapfully-client) for `uploadMode`, `serviceWorker`, `metaWeb`, and deployer details.
+See [Wrapfully README](https://github.com/Makefully-Studios/wrapfully) for `uploadMode` and deployer details.
 
 #### Windows (`win`, `win-dev`, `uwp`)
 

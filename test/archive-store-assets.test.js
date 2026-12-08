@@ -11,7 +11,9 @@ import {
     createSourceArchive,
     deploymentsNeedStoreAssets,
     isListingDeployerType,
+    rewriteDeprecatedWebCredentialKeys,
 } from '../lib/node/archive.js';
+import { resetWebappDeprecationWarning } from '../lib/node/registrations.js';
 
 /**
  * @param {string} zipPath
@@ -179,5 +181,30 @@ describe('archive store-assets packing', () => {
         assert.ok(names.includes('app.ipa'));
         assert.ok(names.some((n) => n.startsWith('meta/deployments/ios/')));
         assert.ok(!names.some((n) => n.startsWith('meta/store-assets/')));
+    });
+});
+
+describe('rewriteDeprecatedWebCredentialKeys', () => {
+    it('renames webapp settings key to web', () => {
+        resetWebappDeprecationWarning();
+        const rewritten = rewriteDeprecatedWebCredentialKeys({
+            webapp: { host: 'example.com', path: '/' },
+        });
+
+        assert.deepEqual(rewritten, {
+            web: { host: 'example.com', path: '/' },
+        });
+    });
+
+    it('keeps existing web key and drops webapp', () => {
+        resetWebappDeprecationWarning();
+        const rewritten = rewriteDeprecatedWebCredentialKeys({
+            web: { host: 'new.example' },
+            webapp: { host: 'old.example' },
+        });
+
+        assert.deepEqual(rewritten, {
+            web: { host: 'new.example' },
+        });
     });
 });

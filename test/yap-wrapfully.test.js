@@ -62,7 +62,7 @@ describe('wrapfully.json job config', () => {
     });
 
     it('buildWrapfullyJobConfig omits deploymentKey for build', () => {
-        const job = buildWrapfullyJobConfig('build', 'webapp', 'g-1.0.0', 'webapp');
+        const job = buildWrapfullyJobConfig('build', 'web', 'g-1.0.0', 'web');
 
         assert.equal(job.deploymentKey, undefined);
         assert.equal(job.stage, 'build');

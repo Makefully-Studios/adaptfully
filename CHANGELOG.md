@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.10.0 — 2026-12-08
+
+### Changed
+
+- **Default web builder is `web`** — `platforms.web` without an explicit `builder` posts to Wrapfully family/route `web` (static site, no service worker). Use `"builder": "pwa"` for installability. Requires **Wrapfully ≥ 4.0**.
+- **Docs** — Web deploy examples use settings key `web`; site `scope` examples no longer assume `/games/` portal paths.
+
+### Deprecated
+
+- **`webapp` builder / credential key** — Still accepted in 5.x: Adaptfully warns once and rewrites to `web` (builder tokens, CLI targets, and `sftp.json` / `s3.json` / `showfully.json` settings keys when packaging). **Removed in Adaptfully v6**.
+
 ## 5.9.1 — 2026-12-07
 
 ### Changed

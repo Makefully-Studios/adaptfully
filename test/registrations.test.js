@@ -265,6 +265,58 @@ describe('registrations', () => {
         });
     });
 
+    it('defaults web platform builder to web (not webapp)', () => {
+        const pkg = {
+            config: {
+                platforms: {
+                    web: {
+                        packager: 'web',
+                        deployments: ['zip'],
+                    },
+                },
+            },
+        };
+
+        assert.equal(resolveFamilyFromTarget('web'), 'web');
+        assert.equal(resolveFamily(['web'], 'web'), 'web');
+        assert.deepEqual(resolveBuildSpec('web', pkg), {
+            family: 'web',
+            targets: ['web'],
+            builderTokens: ['web'],
+            formatsByOs: {},
+            platformKey: 'web',
+            steamworks: false,
+            eos: false,
+            socialLogin: false,
+            webviewCapture: false,
+            filePicker: false,
+            fileAssociations: [],
+            electronPackaging: 'dir',
+            deployments: ['zip'],
+        });
+    });
+
+    it('maps deprecated webapp builder to web', () => {
+        const pkg = {
+            config: {
+                platforms: {
+                    web: {
+                        packager: 'web',
+                        builder: 'webapp',
+                        deployments: ['zip'],
+                    },
+                },
+            },
+        };
+        const spec = resolveBuildSpec('web', pkg);
+
+        assert.equal(spec.family, 'web');
+        assert.deepEqual(spec.targets, ['web']);
+        assert.deepEqual(spec.builderTokens, ['web']);
+        assert.equal(resolveFamilyFromTarget('webapp'), 'web');
+        assert.equal(resolveFamily(['webapp'], 'web'), 'web');
+    });
+
     it('resolves webos builder family with web packager', () => {
         const pkg = {
             config: {
