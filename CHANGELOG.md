@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.10.1 — 2026-12-09
+
+### Changed
+
+- **Docs** — Remove private Wrapfully README links; point Steam upload IDs and car-host setup at in-repo credential docs; document web `uploadMode` / deployer fields in the Adaptfully README.
+
 ## 5.10.0 — 2026-12-08
 
 ### Changed

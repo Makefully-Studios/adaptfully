@@ -315,7 +315,7 @@ Each platform entry may set a **`packager`** (`web`, `electron`, or `capacitor`)
 
 Android/iOS Wrapfully builds use the **`capacitor`** builder family. Cordova/PhoneGap is no longer supported.
 
-**`steam-auth` requires `packager: "electron"`** and `platforms.<name>.steamId` (Steamworks app ID for the client preload). Steam **upload** app IDs live separately in each Steam deployment’s `manifest.json` — see Wrapfully docs.
+**`steam-auth` requires `packager: "electron"`** and `platforms.<name>.steamId` (Steamworks app ID for the client preload). Steam **upload** app IDs live separately in each Steam deployment’s `manifest.json` — see [docs/credentials/steam.md](docs/credentials/steam.md).
 
 **`social-auth` requires `packager: "capacitor"`** and `platforms.<name>.socialLogin` (Capgo provider client IDs). Wrapfully installs `@capgo/capacitor-social-login` when building.
 
@@ -880,7 +880,7 @@ Accounts **without** Steam Guard only need `username`, `password`, and `configVd
 
 Re-run `adaptfully steam-publish` if Steam invalidates the token (new machine, password change, or expired guard).
 
-For Steamworks / `steam-auth` client builds, set `platforms.<name>.steamId`. For Steam **uploads**, set `steamId` on the deployment’s `manifest.json` (see Wrapfully). Those are independent: you can deploy without steam-auth, or use steam-auth without uploading.
+For Steamworks / `steam-auth` client builds, set `platforms.<name>.steamId`. For Steam **uploads**, set `steamId` on the deployment’s `manifest.json` ([docs/credentials/steam.md](docs/credentials/steam.md)). Those are independent: you can deploy without steam-auth, or use steam-auth without uploading.
 
 Steam builds can run on either the Windows or Mac server. The server that receives the request builds its own platforms and requests the rest from the other server (Windows builds `win` and requests `mac`/`linux`; Mac builds `mac`/`linux` and requests `win`). Install the Steamworks SDK ContentBuilder on any server that will upload to Steam.
 
@@ -940,7 +940,12 @@ Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms
 }
 ```
 
-`path` is the remote site root or a longer subfolder path. With `uploadMode: "direct"` and `cleanRemote: true`, Wrapfully uploads to `[path]-temp`, then deletes the live directory and renames temp → `path` (atomic replace). `cleanRemote` is ignored for `versioned` uploads.
+`path` is the remote site root or a longer subfolder path.
+
+| Field | Description |
+|-------|-------------|
+| `uploadMode` | `direct` (default) uploads into `path`; `versioned` publishes to `path/<gameId>/` and symlinks `path/<package-name>` → that version folder |
+| `cleanRemote` | When `true` (`direct` only): atomic replace — upload to `[path]-temp`, delete live `path`, rename temp → `path`. Ignored for `versioned` |
 
 **AWS S3** — `s3.json` + `manifest.json` `{ "type": "s3" }`:
 
@@ -958,7 +963,12 @@ Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms
 }
 ```
 
-`prefix: ""` deploys to the bucket root; `"games/mygame"` deploys under that key prefix. `cleanRemote: true` uses an atomic `prefix-temp` swap (refuses empty prefix unless `allowBucketRootWipe: true`).
+| Field | Description |
+|-------|-------------|
+| `prefix` | Key prefix (`""` = bucket root; `"games/mygame"` = subfolder) |
+| `uploadMode` | `direct` only today (`versioned` is not supported for S3) |
+| `cleanRemote` | When `true`: atomic swap via `prefix-temp`. Refuses empty `prefix` unless `allowBucketRootWipe: true` |
+| `allowBucketRootWipe` | Required to delete/swap at bucket root |
 
 **Showfully folder** — `showfully.json` + `manifest.json` `{ "type": "showfully" }`:
 
@@ -973,9 +983,11 @@ Release `win` builds can be signed with `assets/meta/deployments/<deployment>/ms
 }
 ```
 
-`folder` is a top-level Showfully folder name. `path: ""` writes at that folder’s root; `"web"` (or nested) prefixes zip entries under a subfolder. `accessToken` is required (Wrapfully workers cannot reuse the Yap submit PAT).
-
-See [Wrapfully README](https://github.com/Makefully-Studios/wrapfully) for `uploadMode` and deployer details.
+| Field | Description |
+|-------|-------------|
+| `folder` | Top-level Showfully folder name |
+| `path` | `""` = folder root; `"web"` (or nested) = zip entries prefixed under that subfolder |
+| `accessToken` | Showfully PAT with permission to write that folder (Wrapfully workers cannot reuse the Yap submit PAT) |
 
 #### Windows (`win`, `win-dev`, `uwp`)
 

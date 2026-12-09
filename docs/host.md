@@ -54,7 +54,7 @@ host.notifyLoaded();
 
 ### Car / parked games (`car-host`)
 
-Requires Capacitor packager + `platforms.<key>.carGames` (see Wrapfully README → Android → Car games, and [Android credentials](./credentials/android.md)).
+Requires Capacitor packager + `platforms.<key>.carGames` (see [Android credentials → Cars](./credentials/android.md#cars-android-auto--aaos-parked-games)).
 
 ```json
 "android": {
