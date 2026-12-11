@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.11.2 — 2026-12-11
+
+### Fixed
+
+- **Release** — npm publish retries provenance and falls back without provenance when the sigstore tlog returns 502.
+
 ## 5.11.1 — 2026-12-11
 
 ### Added

@@ -121,11 +121,26 @@ jobs:
 
       # No NODE_AUTH_TOKEN — OIDC trusted publisher.
       # Pin npm via npx (in-place npm upgrades can break OIDC/sigstore deps).
+      # Retry provenance publish; fall back without provenance if sigstore tlog is down (502).
       - name: Publish to npm
         if: steps.npm_exists.outputs.skip != 'true'
         env:
           NODE_AUTH_TOKEN: ''
-        run: npx -y npm@11.8.0 publish --provenance --access public
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            echo "Publish attempt $attempt (with provenance)…"
+            npx -y npm@11.8.0 publish --provenance --access public
+            status=$?
+            if [ $status -eq 0 ]; then
+              exit 0
+            fi
+            echo "Provenance publish failed (exit $status); waiting before retry…"
+            sleep $((attempt * 15))
+          done
+          echo "Falling back to publish without provenance…"
+          npx -y npm@11.8.0 publish --access public
+          exit $?
 
       - name: Create GitHub release
         if: steps.exists.outputs.skip != 'true'
