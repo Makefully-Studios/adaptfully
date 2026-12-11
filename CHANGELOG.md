@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.11.1 — 2026-12-11
+
+### Added
+
+- **`paypalRequestExtra`** — Optional object or function merged into PayPal create/capture request bodies so games can attach auth fields (`p`, `user_id`, etc.).
+
 ## 5.11.0 — 2026-12-11
 
 ### Added
@@ -11,6 +17,10 @@ All notable changes to this project are documented in this file.
   - Beta: `stripe-payments`, `apple-payments`, `google-play-payments`, `steam-payments`.
 - **`docs/payments.md`** — Client API plus per-provider server contracts (credentials, endpoints, entitlements).
 - **Build flags** — `resolveBuildSpec` sets `nativePurchases` for Apple/Google Play payments registrations and enables `steamworks` when `steam-payments` is registered.
+
+### Note
+
+- npm publish of 5.11.0 failed on a registry tlog 502; use **5.11.1**.
 
 ## 5.10.1 — 2026-12-09
 

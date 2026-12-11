@@ -81,6 +81,7 @@ Beta plugins ship for layout and docs; verify on real devices/stores before prod
 | `paypalClientTokenUrl` | Optional `POST` → `{ clientToken }` for v6 browser-safe init |
 | `paypalEnvironment` | `production` (default) or `sandbox` |
 | `paypalEnableVenmo` | `true` to request Venmo component (same create/capture contract) |
+| `paypalRequestExtra` | Optional object or `() => object` merged into create/capture POST bodies (e.g. `{ p, user_id }` for game auth) |
 
 ### Server-side setup
 
