@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.11.6 — 2026-12-11
+
+### Changed
+
+- **`paypal-payments.renderButtons`** — Renders PayPal’s official `<paypal-button>` web component (`buynow` / `paypal-gold` by default). Optional `onClick` lets the game own the purchase path.
+
 ## 5.11.5 — 2026-12-11
 
 ### Fixed

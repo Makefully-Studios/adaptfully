@@ -40,7 +40,7 @@ Adaptfully does **not** host payment APIs or entitlement databases. Your game se
 | `grantsAllAccess()` | Unlock-all / paid-upfront policy (no store) |
 | `buy({ item, container? })` | Start purchase; returns `{ ok, entitlements?, error?, reason? }` |
 | `restore?.()` | Restore prior store purchases when supported |
-| `renderButtons?.(container, { item })` | Optional branded web buttons |
+| `renderButtons?.(container, { item, buttonType?, buttonClass?, onClick? })` | Official `<paypal-button>` (default `buynow` + `paypal-gold`); optional `onClick` overrides built-in `buy()` |
 
 `item` is game-defined (SKU, bitmask, product key). Entitlement payload shape is also game-defined (whatever your capture/verify endpoint returns).
 
