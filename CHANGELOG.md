@@ -2,13 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
-## 5.11.3 — 2026-12-11
+## 5.11.4 — 2026-12-11
 
 ### Fixed
 
 - **`paypal-payments`** — Call JS Web SDK v6 `session.start({ presentationMode }, Promise<{ orderId }>)` (was passing a bare `{ orderId }`).
 - **`paypal-payments`** — Use `clientId` for standard one-time checkout; fetch `clientToken` only when `paypalUseClientToken` is set (clientId/clientToken are mutually exclusive).
 - **`paypal-payments`** — `isAvailable()` is config-gated so buy UI can show before SDK preload finishes; `buy()` still awaits `#init()`.
+
+### Note
+
+- 5.11.3 was tagged in GitHub Actions but did not appear on the npm registry; use **5.11.4**.
 
 ## 5.11.2 — 2026-12-11
 
