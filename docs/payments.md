@@ -75,20 +75,21 @@ Beta plugins ship for layout and docs; verify on real devices/stores before prod
 
 | Config key | Purpose |
 |------------|---------|
-| `paypalClientId` | REST app client id (required) |
+| `paypalClientId` | REST app client id (required for standard one-time checkout) |
 | `paypalCreateOrderUrl` | `POST` → create Orders v2 order; body `{ item }` |
 | `paypalCaptureOrderUrl` | `POST` → capture order; body `{ orderId }` |
-| `paypalClientTokenUrl` | Optional `POST` → `{ clientToken }` for v6 browser-safe init |
 | `paypalEnvironment` | `production` (default) or `sandbox` |
 | `paypalEnableVenmo` | `true` to request Venmo component (same create/capture contract) |
 | `paypalRequestExtra` | Optional object or `() => object` merged into create/capture POST bodies (e.g. `{ p, user_id }` for game auth) |
+| `paypalUseClientToken` | `true` only for vaulting/Fastlane (mutually exclusive with `clientId`) |
+| `paypalClientTokenUrl` | Used only when `paypalUseClientToken` is `true` — `POST` → `{ clientToken }` |
 
 ### Server-side setup
 
 1. **Credentials** — PayPal REST app (`client id` / `secret`). Allow your site origin for the JS SDK. Use sandbox credentials while testing.
 2. **Create-order** — Authenticate the player. Map `item` to amount/name. Call PayPal `POST /v2/checkout/orders` with digital goods (`category: DIGITAL_GOODS`) and `NO_SHIPPING` as appropriate. Return `{ orderId }`. Persist a short-lived pending session keyed by order id.
 3. **Capture-order** — Authenticate the player. `POST /v2/checkout/orders/{id}/capture`. On success, grant entitlements idempotently. Return the entitlement payload your game expects (e.g. `{ expansions: "15" }`).
-4. **Optional client-token** — If you initialize v6 with a browser-safe token, expose an authenticated endpoint that returns `{ clientToken }`.
+4. **Client token (optional)** — Standard one-time checkout uses `paypalClientId` only. Set `paypalUseClientToken: true` plus `paypalClientTokenUrl` only for vaulting/Fastlane flows.
 5. **Venmo** — Same Orders create/capture endpoints; eligibility is client/SDK config, not a second API.
 6. **Not Adaptfully** — Refunds, disputes, and entitlement revocation stay on your backend (and PayPal webhooks if you use them).
 
