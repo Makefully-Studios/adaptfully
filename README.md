@@ -145,6 +145,29 @@ Games should call `adaptfully.has('analytics')` before `get` during rollout if o
 | `social-auth` | `adaptfully.register('auth', adaptfully.auth.Social)` | Capacitor (via [@capgo/capacitor-social-login](https://github.com/Cap-go/capacitor-social-login)) |
 | `dev-auth` | `adaptfully.register('auth', adaptfully.auth.Dev)` | Local / testing |
 
+### Payments plugins
+
+| Plugin key | Maturity | Registration | Runtime |
+|------------|----------|--------------|---------|
+| `paypal-payments` | Supported | `adaptfully.register('payments', adaptfully.payments.PayPal())` | Web — PayPal JS Web SDK v6 |
+| `unlocked-payments` | Supported | `adaptfully.register('payments', adaptfully.payments.Unlocked())` | Paid-upfront / unlock-all (no checkout) |
+| `stripe-payments` | **Beta** | `adaptfully.register('payments', adaptfully.payments.Stripe())` | Web — Stripe.js |
+| `apple-payments` | **Beta** | `adaptfully.register('payments', adaptfully.payments.Apple())` | iOS Capacitor IAP |
+| `google-play-payments` | **Beta** | `adaptfully.register('payments', adaptfully.payments.GooglePlay())` | Android Play Billing |
+| `steam-payments` | **Beta** | `adaptfully.register('payments', adaptfully.payments.Steam())` | Steamworks IAP / DLC |
+
+```javascript
+const payments = adaptfully.get('payments');
+if (payments.isAvailable()) {
+    const result = await payments.buy({ item: 'combo' });
+}
+if (payments.grantsAllAccess()) {
+    // seed local entitlements; optionally sync your backend
+}
+```
+
+Games own create/capture/verify endpoints — Adaptfully does not host payments. Full shared contract and **per-provider server setup** are in [`docs/payments.md`](docs/payments.md).
+
 ### Host plugins
 
 | Plugin key | Registration | Runtime |

@@ -40,6 +40,7 @@ describe('registration assets', () => {
 
     it('exposes standard plugin keys', () => {
         assert.deepEqual(Object.keys(STANDARD_PLUGINS).sort(), [
+            'apple-payments',
             'capacitor-files',
             'car-host',
             'dev-auth',
@@ -48,6 +49,7 @@ describe('registration assets', () => {
             'electron-files',
             'epic-auth',
             'google-auth',
+            'google-play-payments',
             'http-analytics',
             'indexedDB',
             'localStorage',
@@ -56,11 +58,15 @@ describe('registration assets', () => {
             'noop-files',
             'noop-host',
             'noop-update',
+            'paypal-payments',
             'pwa-update',
             'social-auth',
             'springroll-host',
             'steam-auth',
+            'steam-payments',
+            'stripe-payments',
             'tv-host',
+            'unlocked-payments',
             'web-files',
             'webview-capture',
         ]);

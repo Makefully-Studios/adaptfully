@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.11.0 — 2026-12-11
+
+### Added
+
+- **Payments plugins** — Shared `adaptfully.get('payments')` contract (`whenReady`, `isAvailable`, `grantsAllAccess`, `buy`, optional `restore` / `renderButtons`).
+  - Supported: `paypal-payments` (JS Web SDK v6), `unlocked-payments` (paid-upfront / unlock-all).
+  - Beta: `stripe-payments`, `apple-payments`, `google-play-payments`, `steam-payments`.
+- **`docs/payments.md`** — Client API plus per-provider server contracts (credentials, endpoints, entitlements).
+- **Build flags** — `resolveBuildSpec` sets `nativePurchases` for Apple/Google Play payments registrations and enables `steamworks` when `steam-payments` is registered.
+
 ## 5.10.1 — 2026-12-09
 
 ### Changed

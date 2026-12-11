@@ -171,6 +171,8 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip', 'steam'],
@@ -204,6 +206,8 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip', 'epic'],
@@ -259,6 +263,8 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip', 'web-prod'],
@@ -290,6 +296,8 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
@@ -343,6 +351,8 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: false,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
@@ -386,6 +396,8 @@ describe('registrations', () => {
             socialLogin: true,
             webviewCapture: false,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
@@ -415,6 +427,8 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: true,
             filePicker: false,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
@@ -444,10 +458,77 @@ describe('registrations', () => {
             socialLogin: false,
             webviewCapture: false,
             filePicker: true,
+            nativePurchases: false,
+            steamPayments: false,
             fileAssociations: [],
             electronPackaging: 'dir',
             deployments: ['zip'],
         });
+    });
+
+    it('builds injection for payments plugins', () => {
+        const paypal = buildAdaptfullyInjection({ payments: 'paypal-payments' });
+        assert.match(paypal, /adaptfully\.register\('payments', adaptfully\.payments\.PayPal\(\)\)/);
+        assert.match(paypal, /registerPaypalPayments/);
+
+        const unlocked = buildAdaptfullyInjection({ payments: 'unlocked-payments' });
+        assert.match(unlocked, /adaptfully\.payments\.Unlocked\(\)/);
+
+        const stripe = buildAdaptfullyInjection({ payments: 'stripe-payments' });
+        assert.match(stripe, /adaptfully\.payments\.Stripe\(\)/);
+
+        const apple = buildAdaptfullyInjection({ payments: 'apple-payments' });
+        assert.match(apple, /adaptfully\.payments\.Apple\(\)/);
+
+        const google = buildAdaptfullyInjection({ payments: 'google-play-payments' });
+        assert.match(google, /adaptfully\.payments\.GooglePlay\(\)/);
+
+        const steam = buildAdaptfullyInjection({ payments: 'steam-payments' });
+        assert.match(steam, /adaptfully\.payments\.Steam\(\)/);
+    });
+
+    it('sets nativePurchases when apple or google-play payments registered', () => {
+        const ios = resolveBuildSpec('ios', {
+            config: {
+                platforms: {
+                    ios: {
+                        packager: 'capacitor',
+                        registrations: { payments: 'apple-payments' },
+                    },
+                },
+            },
+        });
+        assert.equal(ios.nativePurchases, true);
+        assert.equal(ios.steamPayments, false);
+
+        const android = resolveBuildSpec('android', {
+            config: {
+                platforms: {
+                    android: {
+                        packager: 'capacitor',
+                        registrations: { payments: 'google-play-payments' },
+                    },
+                },
+            },
+        });
+        assert.equal(android.nativePurchases, true);
+    });
+
+    it('enables steamworks when steam-payments is registered', () => {
+        const spec = resolveBuildSpec('steam', {
+            config: {
+                platforms: {
+                    steam: {
+                        packager: 'electron',
+                        builder: ['win'],
+                        registrations: { payments: 'steam-payments' },
+                    },
+                },
+            },
+        });
+        assert.equal(spec.steamPayments, true);
+        assert.equal(spec.steamworks, true);
+        assert.equal(spec.nativePurchases, false);
     });
 
     it('builds injection for social-auth plugin', () => {
