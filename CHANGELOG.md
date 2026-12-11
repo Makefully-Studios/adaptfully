@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 5.11.5 — 2026-12-11
+
+### Fixed
+
+- **`paypal-payments`** — Load SDK from `/web-sdk/v6/core` (no `.js`); `core.js` 404s and blocked checkout init.
+- **`paypal-payments`** — Pass the create-order Promise into `session.start()` without awaiting first, so the PayPal popup keeps the click's user activation.
+- **`paypal-payments`** — `isAvailable()` no longer stays false after a failed preload (button can still show; `buy()` retries init).
+
 ## 5.11.4 — 2026-12-11
 
 ### Fixed
